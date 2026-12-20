@@ -4,7 +4,6 @@
 */
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::Exceptions;
 use crate::common::cpp_essentials::{DecoderResult, StructuredAppendInfo};
 use crate::common::reedsolomon::{PredefinedGenericGF, ReedSolomonDecoder};
 use crate::common::{
@@ -15,6 +14,7 @@ use crate::qrcode::cpp_port::bitmatrix_parser::{
     ReadCodewords, ReadFormatInformation, ReadVersion,
 };
 use crate::qrcode::decoder::DataBlock;
+use crate::{ErrorCorrectionBlock, Exceptions};
 
 /**
 * <p>Given data and error-correction codewords received, possibly corrupted by errors, attempts to
@@ -404,13 +404,17 @@ pub fn Decode(bits: &BitMatrix) -> Result<DecoderResult<bool>> {
 
     // Error-correct and copy data blocks together into a stream of bytes
     let mut codewordBytes: Vec<u8> = Vec::new();
-    let mut errorsCorrected = 0;
+    let mut blocks = Vec::with_capacity(dataBlocks.len());
     for dataBlock in dataBlocks.iter() {
         codewordBytes.clear();
         codewordBytes.extend_from_slice(dataBlock.getCodewords());
         let numDataCodewords = dataBlock.getNumDataCodewords() as usize;
 
-        errorsCorrected += CorrectErrors(&mut codewordBytes, numDataCodewords as u32)?;
+        blocks.push(ErrorCorrectionBlock {
+            data_codewords: numDataCodewords,
+            error_correction_codewords: codewordBytes.len() - numDataCodewords,
+            errors_corrected: CorrectErrors(&mut codewordBytes, numDataCodewords as u32)?,
+        });
 
         // resultIterator = std::copy_n(codewordBytes.begin(), numDataCodewords, resultIterator);
         resultBytes[resultIterator..(resultIterator + numDataCodewords)]
@@ -422,7 +426,8 @@ pub fn Decode(bits: &BitMatrix) -> Result<DecoderResult<bool>> {
     Ok(
         DecodeBitStream(&resultBytes, version, formatInfo.error_correction_level)?
             .withIsMirrored(formatInfo.isMirrored)
-            .withErrorsCorrected(errorsCorrected),
+            .withErrorsCorrected(blocks.iter().map(|block| block.errors_corrected).sum())
+            .withErrorCorrectionBlocks(blocks),
     )
 }
 

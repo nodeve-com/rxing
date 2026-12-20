@@ -1,6 +1,6 @@
 use crate::{
-    BarcodeFormat, BinaryBitmap, Luma8LuminanceSource, RXingResult, RXingResultMetadataType,
-    RXingResultMetadataValue, Reader,
+    BarcodeFormat, BinaryBitmap, ErrorCorrectionBlock, Luma8LuminanceSource, RXingResult,
+    RXingResultMetadataType, RXingResultMetadataValue, Reader,
     common::{BitMatrix, HybridBinarizer},
     helpers,
     qrcode::{
@@ -28,11 +28,18 @@ fn damaged_symbol() -> BitMatrix {
     bits
 }
 
+const BLOCKS: [ErrorCorrectionBlock; 1] = [ErrorCorrectionBlock {
+    data_codewords: 19,
+    error_correction_codewords: 7,
+    errors_corrected: 2,
+}];
+
 #[test]
 fn qrcode_decoder_counts_errors() {
     let result = qrcode_decoder::decode_bitmatrix(&damaged_symbol()).expect("decode");
     assert_eq!(result.getText(), "HELLO");
     assert_eq!(result.getErrorsCorrected(), 2);
+    assert_eq!(result.getErrorCorrectionBlocks(), BLOCKS);
 }
 
 #[test]
@@ -40,6 +47,7 @@ fn cpp_port_decoder_counts_errors() {
     let result = cpp_port::decoder::Decode(&damaged_symbol()).expect("decode");
     assert_eq!(result.text(), "HELLO");
     assert_eq!(result.errorsCorrected(), 2);
+    assert_eq!(result.errorCorrectionBlocks(), BLOCKS);
 }
 
 /// The damaged symbol at 4 pixels a module, with a quiet zone of 4 modules.
@@ -68,6 +76,12 @@ fn assert_error_metadata(result: &RXingResult) {
     assert_eq!(
         metadata.get(&RXingResultMetadataType::ERRORS_CORRECTED),
         Some(&RXingResultMetadataValue::ErrorsCorrected(2))
+    );
+    assert_eq!(
+        metadata.get(&RXingResultMetadataType::ERROR_CORRECTION_BLOCKS),
+        Some(&RXingResultMetadataValue::ErrorCorrectionBlocks(
+            BLOCKS.to_vec()
+        ))
     );
 }
 

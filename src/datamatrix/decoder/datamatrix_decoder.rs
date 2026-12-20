@@ -20,6 +20,7 @@ use crate::common::{
 };
 
 use super::{BitMatrixParser, DataBlock, decoded_bit_stream_parser};
+use crate::ErrorCorrectionBlock;
 
 /**
  * <p>The main class which implements Data Matrix Code decoding -- as opposed to locating and extracting
@@ -119,7 +120,7 @@ impl Decoder {
         let mut resultBytes = vec![0u8; totalBytes as usize];
 
         let dataBlocksCount = dataBlocks.len();
-        let mut totalErrorsCorrected = 0;
+        let mut blocks = Vec::with_capacity(dataBlocksCount);
         // Error-correct and copy data blocks together into a stream of bytes
         for j in 0..dataBlocksCount {
             // for (int j = 0; j < dataBlocksCount; j++) {
@@ -130,7 +131,11 @@ impl Decoder {
             if errors_corrected.is_err() && !fix259 {
                 return self.perform_decode(bits, true, is_flipped);
             }
-            totalErrorsCorrected += errors_corrected?;
+            blocks.push(ErrorCorrectionBlock {
+                data_codewords: numDataCodewords,
+                error_correction_codewords: codewordBytes.len() - numDataCodewords,
+                errors_corrected: errors_corrected?,
+            });
             for i in 0..numDataCodewords {
                 // for (int i = 0; i < numDataCodewords; i++) {
                 // De-interlace data blocks.
@@ -140,7 +145,8 @@ impl Decoder {
 
         // Decode the contents of that stream of bytes
         let mut result = decoded_bit_stream_parser::decode(&resultBytes, is_flipped)?;
-        result.setErrorsCorrected(totalErrorsCorrected);
+        result.setErrorsCorrected(blocks.iter().map(|block| block.errors_corrected).sum());
+        result.setErrorCorrectionBlocks(blocks);
         Ok(result)
     }
 

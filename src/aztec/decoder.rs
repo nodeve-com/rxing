@@ -15,6 +15,7 @@
  */
 
 use crate::{
+    ErrorCorrectionBlock,
     common::{
         BitMatrix, CharacterSet, DecoderRXingResult, DetectorRXingResult, Eci, Result,
         reedsolomon::{GenericGFRef, PredefinedGenericGF, ReedSolomonDecoder},
@@ -85,9 +86,14 @@ pub fn decode(detectorRXingResult: &AztecDetectorRXingResult) -> Result<DecoderR
         format!("{}%", corrected_bits.ec_level),
     );
     decoder_rxing_result.setNumBits(corrected_bits.correct_bits.len());
-    decoder_rxing_result.setErrorsCorrected(
-        detectorRXingResult.getErrorsCorrected() + corrected_bits.errors_corrected,
-    );
+    let blocks: Vec<ErrorCorrectionBlock> = detectorRXingResult
+        .getModeMessageBlock()
+        .into_iter()
+        .chain([corrected_bits.block])
+        .collect();
+    decoder_rxing_result
+        .setErrorsCorrected(blocks.iter().map(|block| block.errors_corrected).sum());
+    decoder_rxing_result.setErrorCorrectionBlocks(blocks);
 
     Ok(decoder_rxing_result)
 }
@@ -302,14 +308,14 @@ fn get_character(table: Table, code: u32) -> Result<&'static str> {
 struct CorrectedBitsRXingResult {
     correct_bits: Vec<bool>,
     ec_level: u32,
-    errors_corrected: usize,
+    block: ErrorCorrectionBlock,
 }
 impl CorrectedBitsRXingResult {
-    pub const fn new(correct_bits: Vec<bool>, ec_level: u32, errors_corrected: usize) -> Self {
+    pub const fn new(correct_bits: Vec<bool>, ec_level: u32, block: ErrorCorrectionBlock) -> Self {
         Self {
             correct_bits,
             ec_level,
-            errors_corrected,
+            block,
         }
     }
 }
@@ -411,7 +417,11 @@ fn correct_bits(
     Ok(CorrectedBitsRXingResult::new(
         corrected_bits,
         (100 * (num_codewords - num_data_codewords as usize) / num_codewords) as u32,
-        errors_corrected,
+        ErrorCorrectionBlock {
+            data_codewords: num_data_codewords as usize,
+            error_correction_codewords: num_codewords - num_data_codewords as usize,
+            errors_corrected,
+        },
     ))
 }
 

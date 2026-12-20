@@ -25,7 +25,7 @@ use std::sync::Arc;
 use once_cell::sync::Lazy;
 
 use crate::{
-    DecodeHints, Exceptions,
+    DecodeHints, ErrorCorrectionBlock, Exceptions,
     common::{
         BitMatrix, DecoderRXingResult, Result,
         reedsolomon::{PredefinedGenericGF, ReedSolomonDecoder},
@@ -153,13 +153,17 @@ fn decode_bitmatrix_parser_with_hints(
 
     let mut resultBytes = vec![0u8; totalBytes];
     let mut resultOffset = 0;
-    let mut errorsCorrected = 0;
+    let mut blocks = Vec::with_capacity(dataBlocks.len());
 
     // Error-correct and copy data blocks together into a stream of bytes
     for dataBlock in &dataBlocks {
         let mut codewordBytes = dataBlock.getCodewords().to_vec();
         let numDataCodewords = dataBlock.getNumDataCodewords() as usize;
-        errorsCorrected += correctErrors(&mut codewordBytes, numDataCodewords)?;
+        blocks.push(ErrorCorrectionBlock {
+            data_codewords: numDataCodewords,
+            error_correction_codewords: codewordBytes.len() - numDataCodewords,
+            errors_corrected: correctErrors(&mut codewordBytes, numDataCodewords)?,
+        });
         for codeword_byte in codewordBytes.iter().take(numDataCodewords) {
             resultBytes[resultOffset] = *codeword_byte;
             resultOffset += 1;
@@ -168,7 +172,8 @@ fn decode_bitmatrix_parser_with_hints(
 
     // Decode the contents of that stream of bytes
     let mut result = decoded_bit_stream_parser::decode(&resultBytes, version, ecLevel, hints)?;
-    result.setErrorsCorrected(errorsCorrected);
+    result.setErrorsCorrected(blocks.iter().map(|block| block.errors_corrected).sum());
+    result.setErrorCorrectionBlocks(blocks);
     Ok(result)
 }
 

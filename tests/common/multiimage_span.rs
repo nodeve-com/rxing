@@ -441,6 +441,9 @@ impl<T: MultipleBarcodeReader + Reader> MultiImageSpanAbstractBlackBoxTestCase<T
                     RXingResultMetadataType::ERASURES_CORRECTED => {
                         RXingResultMetadataValue::ErasuresCorrected(v.parse().unwrap())
                     }
+                    RXingResultMetadataType::ERROR_CORRECTION_BLOCKS => {
+                        panic!("ERROR_CORRECTION_BLOCKS has no text form for a metadata file")
+                    }
                     RXingResultMetadataType::FILTERED_RESOLUTION => {
                         // RXingResultMetadataValue::FilteredResolution(v.parse().unwrap())
                         let arr: Box<[usize]> = v

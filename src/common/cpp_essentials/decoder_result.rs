@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::{Exceptions, common::ECIStringBuilder};
+use crate::{ErrorCorrectionBlock, Exceptions, common::ECIStringBuilder};
 
 use super::StructuredAppendInfo;
 
@@ -17,6 +17,7 @@ where
     isMirrored: bool, // = false;
     readerInit: bool, // = false;
     errorsCorrected: usize,
+    errorCorrectionBlocks: Vec<ErrorCorrectionBlock>,
     //Error _error;
     //std::shared_ptr<CustomData> _extra;
     error: Option<Exceptions>,
@@ -37,6 +38,7 @@ where
             isMirrored: false,
             readerInit: false,
             errorsCorrected: 0,
+            errorCorrectionBlocks: Vec::new(),
             error: None,
             extra: Default::default(),
         }
@@ -142,6 +144,17 @@ where
     }
     pub fn withErrorsCorrected(mut self, errors_corrected: usize) -> DecoderResult<T> {
         self.errorsCorrected = errors_corrected;
+        self
+    }
+
+    pub fn errorCorrectionBlocks(&self) -> &[ErrorCorrectionBlock] {
+        &self.errorCorrectionBlocks
+    }
+    pub fn withErrorCorrectionBlocks(
+        mut self,
+        blocks: Vec<ErrorCorrectionBlock>,
+    ) -> DecoderResult<T> {
+        self.errorCorrectionBlocks = blocks;
         self
     }
 

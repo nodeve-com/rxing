@@ -163,6 +163,14 @@ impl RXingResult {
             RXingResultMetadataType::ERRORS_CORRECTED,
             RXingResultMetadataValue::ErrorsCorrected(res.errorsCorrected()),
         );
+        if !res.errorCorrectionBlocks().is_empty() {
+            meta_data.insert(
+                RXingResultMetadataType::ERROR_CORRECTION_BLOCKS,
+                RXingResultMetadataValue::ErrorCorrectionBlocks(
+                    res.errorCorrectionBlocks().to_vec(),
+                ),
+            );
+        }
 
         new_res.putAllMetadata(meta_data);
 
@@ -244,6 +252,14 @@ impl RXingResult {
             RXingResultMetadataType::ERRORS_CORRECTED,
             RXingResultMetadataValue::ErrorsCorrected(decoderRXingResult.getErrorsCorrected()),
         );
+        if !decoderRXingResult.getErrorCorrectionBlocks().is_empty() {
+            self.putMetadata(
+                RXingResultMetadataType::ERROR_CORRECTION_BLOCKS,
+                RXingResultMetadataValue::ErrorCorrectionBlocks(
+                    decoderRXingResult.getErrorCorrectionBlocks().to_vec(),
+                ),
+            );
+        }
     }
 
     pub fn putAllMetadata(&mut self, metadata: RXingResultMetaDataDictionary) {
