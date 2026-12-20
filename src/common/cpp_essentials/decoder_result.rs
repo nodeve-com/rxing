@@ -16,6 +16,7 @@ where
     structuredAppend: StructuredAppendInfo,
     isMirrored: bool, // = false;
     readerInit: bool, // = false;
+    errorsCorrected: usize,
     //Error _error;
     //std::shared_ptr<CustomData> _extra;
     error: Option<Exceptions>,
@@ -35,6 +36,7 @@ where
             structuredAppend: Default::default(),
             isMirrored: false,
             readerInit: false,
+            errorsCorrected: 0,
             error: None,
             extra: Default::default(),
         }
@@ -132,6 +134,14 @@ where
     }
     pub fn withReaderInit(mut self, reader_init: bool) -> DecoderResult<T> {
         self.setReaderInit(reader_init);
+        self
+    }
+
+    pub fn errorsCorrected(&self) -> usize {
+        self.errorsCorrected
+    }
+    pub fn withErrorsCorrected(mut self, errors_corrected: usize) -> DecoderResult<T> {
+        self.errorsCorrected = errors_corrected;
         self
     }
 

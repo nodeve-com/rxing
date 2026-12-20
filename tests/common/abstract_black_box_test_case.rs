@@ -287,6 +287,12 @@ impl<T: Reader> AbstractBlackBoxTestCase<T> {
                     RXingResultMetadataType::READER_INIT => {
                         RXingResultMetadataValue::ReaderInit(v.parse().unwrap_or_default())
                     }
+                    RXingResultMetadataType::ERRORS_CORRECTED => {
+                        RXingResultMetadataValue::ErrorsCorrected(v.parse().unwrap())
+                    }
+                    RXingResultMetadataType::ERASURES_CORRECTED => {
+                        RXingResultMetadataValue::ErasuresCorrected(v.parse().unwrap())
+                    }
                     RXingResultMetadataType::FILTERED_RESOLUTION => {
                         // RXingResultMetadataValue::FilteredResolution(v.parse().unwrap())
                         let arr: Box<[usize]> = v

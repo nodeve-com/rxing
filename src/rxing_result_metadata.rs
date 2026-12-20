@@ -65,6 +65,16 @@ pub enum RXingResultMetadataType {
     ERROR_CORRECTION_LEVEL,
 
     /**
+     * The number of errors corrected. If applicable, maps to a usize.
+     */
+    ERRORS_CORRECTED,
+
+    /**
+     * The number of erasures corrected. If applicable, maps to a usize.
+     */
+    ERASURES_CORRECTED,
+
+    /**
      * For some periodicals, indicates the issue number as an {@link Integer}.
      */
     ISSUE_NUMBER,
@@ -139,6 +149,10 @@ impl From<String> for RXingResultMetadataType {
             "ERROR_CORRECTION_LEVEL" | "ERRORCORRECTIONLEVEL" | "ECLEVEL" => {
                 RXingResultMetadataType::ERROR_CORRECTION_LEVEL
             }
+            "ERRORS_CORRECTED" | "ERRORSCORRECTED" => RXingResultMetadataType::ERRORS_CORRECTED,
+            "ERASURES_CORRECTED" | "ERASURESCORRECTED" => {
+                RXingResultMetadataType::ERASURES_CORRECTED
+            }
             "ISSUE_NUMBER" | "ISSUENUMBER" => RXingResultMetadataType::ISSUE_NUMBER,
             "SUGGESTED_PRICE" | "SUGGESTEDPRICE" => RXingResultMetadataType::SUGGESTED_PRICE,
             "POSSIBLE_COUNTRY" | "POSSIBLECOUNTRY" => RXingResultMetadataType::POSSIBLE_COUNTRY,
@@ -200,6 +214,10 @@ pub enum RXingResultMetadataValue {
      * format, but is typically a String.
      */
     ErrorCorrectionLevel(String),
+
+    ErrorsCorrected(usize),
+
+    ErasuresCorrected(usize),
 
     /**
      * For some periodicals, indicates the issue number as an {@link Integer}.

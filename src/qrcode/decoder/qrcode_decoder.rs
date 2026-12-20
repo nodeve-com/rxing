@@ -153,12 +153,13 @@ fn decode_bitmatrix_parser_with_hints(
 
     let mut resultBytes = vec![0u8; totalBytes];
     let mut resultOffset = 0;
+    let mut errorsCorrected = 0;
 
     // Error-correct and copy data blocks together into a stream of bytes
     for dataBlock in &dataBlocks {
         let mut codewordBytes = dataBlock.getCodewords().to_vec();
         let numDataCodewords = dataBlock.getNumDataCodewords() as usize;
-        correctErrors(&mut codewordBytes, numDataCodewords)?;
+        errorsCorrected += correctErrors(&mut codewordBytes, numDataCodewords)?;
         for codeword_byte in codewordBytes.iter().take(numDataCodewords) {
             resultBytes[resultOffset] = *codeword_byte;
             resultOffset += 1;
@@ -166,7 +167,9 @@ fn decode_bitmatrix_parser_with_hints(
     }
 
     // Decode the contents of that stream of bytes
-    decoded_bit_stream_parser::decode(&resultBytes, version, ecLevel, hints)
+    let mut result = decoded_bit_stream_parser::decode(&resultBytes, version, ecLevel, hints)?;
+    result.setErrorsCorrected(errorsCorrected);
+    Ok(result)
 }
 
 /**
@@ -175,16 +178,18 @@ fn decode_bitmatrix_parser_with_hints(
  *
  * @param codewordBytes data and error correction codewords
  * @param numDataCodewords number of codewords that are data bytes
+ * @return the number of errors corrected
  * @throws ChecksumException if error correction fails
  */
-fn correctErrors(codewordBytes: &mut [u8], numDataCodewords: usize) -> Result<()> {
+fn correctErrors(codewordBytes: &mut [u8], numDataCodewords: usize) -> Result<usize> {
     // Decode in place. We don't care about errors in the error-correction codewords.
-    if let Err(Exceptions::ReedSolomonException(error_str)) = RS_DECODER.decode(
-        codewordBytes,
-        (codewordBytes.len() - numDataCodewords) as i32,
-    ) {
-        return Err(Exceptions::ChecksumException(error_str));
-    }
-
-    Ok(())
+    RS_DECODER
+        .decode(
+            codewordBytes,
+            (codewordBytes.len() - numDataCodewords) as i32,
+        )
+        .map_err(|error| match error {
+            Exceptions::ReedSolomonException(error_str) => Exceptions::ChecksumException(error_str),
+            error => error,
+        })
 }

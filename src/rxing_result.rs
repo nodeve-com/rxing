@@ -18,7 +18,7 @@ use std::{collections::HashMap, fmt};
 
 use crate::{
     BarcodeFormat, MetadataDictionary, Point, RXingResultMetadataType, RXingResultMetadataValue,
-    common::cpp_essentials::DecoderResult,
+    common::{DecoderRXingResult, cpp_essentials::DecoderResult},
 };
 
 pub type RXingResultMetaDataDictionary = HashMap<RXingResultMetadataType, RXingResultMetadataValue>;
@@ -159,6 +159,10 @@ impl RXingResult {
             RXingResultMetadataType::SYMBOLOGY_IDENTIFIER,
             RXingResultMetadataValue::SymbologyIdentifier(res.symbologyIdentifier()),
         );
+        meta_data.insert(
+            RXingResultMetadataType::ERRORS_CORRECTED,
+            RXingResultMetadataValue::ErrorsCorrected(res.errorsCorrected()),
+        );
 
         new_res.putAllMetadata(meta_data);
 
@@ -232,6 +236,14 @@ impl RXingResult {
         value: RXingResultMetadataValue,
     ) {
         self.resultMetadata.insert(md_type, value);
+    }
+
+    /// Puts the error correction measurements of a decoder result.
+    pub(crate) fn putErrorCorrectionMetadata(&mut self, decoderRXingResult: &DecoderRXingResult) {
+        self.putMetadata(
+            RXingResultMetadataType::ERRORS_CORRECTED,
+            RXingResultMetadataValue::ErrorsCorrected(decoderRXingResult.getErrorsCorrected()),
+        );
     }
 
     pub fn putAllMetadata(&mut self, metadata: RXingResultMetaDataDictionary) {

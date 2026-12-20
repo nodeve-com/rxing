@@ -85,6 +85,9 @@ pub fn decode(detectorRXingResult: &AztecDetectorRXingResult) -> Result<DecoderR
         format!("{}%", corrected_bits.ec_level),
     );
     decoder_rxing_result.setNumBits(corrected_bits.correct_bits.len());
+    decoder_rxing_result.setErrorsCorrected(
+        detectorRXingResult.getErrorsCorrected() + corrected_bits.errors_corrected,
+    );
 
     Ok(decoder_rxing_result)
 }
@@ -299,12 +302,14 @@ fn get_character(table: Table, code: u32) -> Result<&'static str> {
 struct CorrectedBitsRXingResult {
     correct_bits: Vec<bool>,
     ec_level: u32,
+    errors_corrected: usize,
 }
 impl CorrectedBitsRXingResult {
-    pub const fn new(correct_bits: Vec<bool>, ec_level: u32) -> Self {
+    pub const fn new(correct_bits: Vec<bool>, ec_level: u32, errors_corrected: usize) -> Self {
         Self {
             correct_bits,
             ec_level,
+            errors_corrected,
         }
     }
 }
@@ -355,7 +360,7 @@ fn correct_bits(
 
     //try {
     let rs_decoder = ReedSolomonDecoder::new(gf);
-    rs_decoder.decode(
+    let errors_corrected = rs_decoder.decode(
         &mut data_words,
         (num_codewords - num_data_codewords as usize) as i32,
     )?;
@@ -406,6 +411,7 @@ fn correct_bits(
     Ok(CorrectedBitsRXingResult::new(
         corrected_bits,
         (100 * (num_codewords - num_data_codewords as usize) / num_codewords) as u32,
+        errors_corrected,
     ))
 }
 
