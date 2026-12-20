@@ -171,6 +171,12 @@ impl RXingResult {
                 ),
             );
         }
+        if let Some(errors) = res.formatInformationErrors() {
+            meta_data.insert(
+                RXingResultMetadataType::FORMAT_INFORMATION_ERRORS,
+                RXingResultMetadataValue::FormatInformationErrors(errors),
+            );
+        }
 
         new_res.putAllMetadata(meta_data);
 
@@ -258,6 +264,12 @@ impl RXingResult {
                 RXingResultMetadataValue::ErrorCorrectionBlocks(
                     decoderRXingResult.getErrorCorrectionBlocks().to_vec(),
                 ),
+            );
+        }
+        if let Some(errors) = decoderRXingResult.getFormatInformationErrors() {
+            self.putMetadata(
+                RXingResultMetadataType::FORMAT_INFORMATION_ERRORS,
+                RXingResultMetadataValue::FormatInformationErrors(errors),
             );
         }
     }

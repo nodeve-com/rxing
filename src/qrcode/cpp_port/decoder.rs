@@ -427,7 +427,8 @@ pub fn Decode(bits: &BitMatrix) -> Result<DecoderResult<bool>> {
         DecodeBitStream(&resultBytes, version, formatInfo.error_correction_level)?
             .withIsMirrored(formatInfo.isMirrored)
             .withErrorsCorrected(blocks.iter().map(|block| block.errors_corrected).sum())
-            .withErrorCorrectionBlocks(blocks),
+            .withErrorCorrectionBlocks(blocks)
+            .withFormatInformationErrors(formatInfo.hammingDistance),
     )
 }
 

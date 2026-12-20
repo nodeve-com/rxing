@@ -18,6 +18,7 @@ where
     readerInit: bool, // = false;
     errorsCorrected: usize,
     errorCorrectionBlocks: Vec<ErrorCorrectionBlock>,
+    formatInformationErrors: Option<u32>,
     //Error _error;
     //std::shared_ptr<CustomData> _extra;
     error: Option<Exceptions>,
@@ -39,6 +40,7 @@ where
             readerInit: false,
             errorsCorrected: 0,
             errorCorrectionBlocks: Vec::new(),
+            formatInformationErrors: None,
             error: None,
             extra: Default::default(),
         }
@@ -155,6 +157,14 @@ where
         blocks: Vec<ErrorCorrectionBlock>,
     ) -> DecoderResult<T> {
         self.errorCorrectionBlocks = blocks;
+        self
+    }
+
+    pub fn formatInformationErrors(&self) -> Option<u32> {
+        self.formatInformationErrors
+    }
+    pub fn withFormatInformationErrors(mut self, errors: u32) -> DecoderResult<T> {
+        self.formatInformationErrors = Some(errors);
         self
     }
 

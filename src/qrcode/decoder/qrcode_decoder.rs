@@ -139,7 +139,9 @@ fn decode_bitmatrix_parser_with_hints(
     hints: &DecodeHints,
 ) -> Result<DecoderRXingResult> {
     let version = parser.readVersion()?;
-    let ecLevel = parser.readFormatInformation()?.getErrorCorrectionLevel();
+    let formatInfo = parser.readFormatInformation()?;
+    let ecLevel = formatInfo.getErrorCorrectionLevel();
+    let formatInformationErrors = formatInfo.hammingDistance;
 
     // Read codewords
     let codewords = parser.readCodewords()?;
@@ -174,6 +176,7 @@ fn decode_bitmatrix_parser_with_hints(
     let mut result = decoded_bit_stream_parser::decode(&resultBytes, version, ecLevel, hints)?;
     result.setErrorsCorrected(blocks.iter().map(|block| block.errors_corrected).sum());
     result.setErrorCorrectionBlocks(blocks);
+    result.setFormatInformationErrors(Some(formatInformationErrors));
     Ok(result)
 }
 

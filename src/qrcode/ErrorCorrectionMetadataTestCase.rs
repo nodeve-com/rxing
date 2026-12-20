@@ -8,7 +8,7 @@ use crate::{
     },
 };
 
-/// Version 1-L "HELLO" with 2 data codewords damaged.
+/// Version 1-L "HELLO" with 2 data codewords and 1 bit of each format information copy damaged.
 fn damaged_symbol() -> BitMatrix {
     let code = encoder::qrcode_encoder::encode("HELLO", ErrorCorrectionLevel::L).expect("encode");
     let matrix = code.getMatrix().as_ref().expect("matrix");
@@ -25,6 +25,9 @@ fn damaged_symbol() -> BitMatrix {
     // Codewords 1 and 2 sit in columns 19 and 20, rows 17 to 20 and 13 to 16.
     bits.flip_coords(20, 20);
     bits.flip_coords(20, 16);
+    // Bit 14 of both format information copies.
+    bits.flip_coords(0, 8);
+    bits.flip_coords(8, 20);
     bits
 }
 
@@ -40,6 +43,7 @@ fn qrcode_decoder_counts_errors() {
     assert_eq!(result.getText(), "HELLO");
     assert_eq!(result.getErrorsCorrected(), 2);
     assert_eq!(result.getErrorCorrectionBlocks(), BLOCKS);
+    assert_eq!(result.getFormatInformationErrors(), Some(1));
 }
 
 #[test]
@@ -48,6 +52,7 @@ fn cpp_port_decoder_counts_errors() {
     assert_eq!(result.text(), "HELLO");
     assert_eq!(result.errorsCorrected(), 2);
     assert_eq!(result.errorCorrectionBlocks(), BLOCKS);
+    assert_eq!(result.formatInformationErrors(), Some(1));
 }
 
 /// The damaged symbol at 4 pixels a module, with a quiet zone of 4 modules.
@@ -82,6 +87,10 @@ fn assert_error_metadata(result: &RXingResult) {
         Some(&RXingResultMetadataValue::ErrorCorrectionBlocks(
             BLOCKS.to_vec()
         ))
+    );
+    assert_eq!(
+        metadata.get(&RXingResultMetadataType::FORMAT_INFORMATION_ERRORS),
+        Some(&RXingResultMetadataValue::FormatInformationErrors(1))
     );
 }
 

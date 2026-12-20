@@ -38,6 +38,7 @@ pub struct DecoderRXingResult {
     errorsCorrected: usize,
     erasures: usize,
     errorCorrectionBlocks: Vec<ErrorCorrectionBlock>,
+    formatInformationErrors: Option<u32>,
     other: Option<Arc<dyn Any + Send + Sync>>,
     structuredAppendParity: i32,
     structuredAppendSequenceNumber: i32,
@@ -129,6 +130,7 @@ impl DecoderRXingResult {
             errorsCorrected: 0,
             erasures: 0,
             errorCorrectionBlocks: Vec::new(),
+            formatInformationErrors: None,
             other: None,
             structuredAppendParity: saParity,
             structuredAppendSequenceNumber: saSequence,
@@ -213,6 +215,17 @@ impl DecoderRXingResult {
 
     pub fn setErrorCorrectionBlocks(&mut self, blocks: Vec<ErrorCorrectionBlock>) {
         self.errorCorrectionBlocks = blocks;
+    }
+
+    /**
+     * @return bits that differ from the nearest valid format information, or None if not applicable
+     */
+    pub const fn getFormatInformationErrors(&self) -> Option<u32> {
+        self.formatInformationErrors
+    }
+
+    pub const fn setFormatInformationErrors(&mut self, errors: Option<u32>) {
+        self.formatInformationErrors = errors;
     }
 
     /**

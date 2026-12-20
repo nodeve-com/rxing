@@ -293,6 +293,9 @@ impl<T: Reader> AbstractBlackBoxTestCase<T> {
                     RXingResultMetadataType::ERASURES_CORRECTED => {
                         RXingResultMetadataValue::ErasuresCorrected(v.parse().unwrap())
                     }
+                    RXingResultMetadataType::FORMAT_INFORMATION_ERRORS => {
+                        RXingResultMetadataValue::FormatInformationErrors(v.parse().unwrap())
+                    }
                     RXingResultMetadataType::ERROR_CORRECTION_BLOCKS => {
                         panic!("ERROR_CORRECTION_BLOCKS has no text form for a metadata file")
                     }

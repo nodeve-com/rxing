@@ -81,6 +81,12 @@ pub enum RXingResultMetadataType {
     ERROR_CORRECTION_BLOCKS,
 
     /**
+     * The number of bits that differ between the format information read from the symbol
+     * and the nearest valid format information. Maps to a u32.
+     */
+    FORMAT_INFORMATION_ERRORS,
+
+    /**
      * For some periodicals, indicates the issue number as an {@link Integer}.
      */
     ISSUE_NUMBER,
@@ -162,6 +168,9 @@ impl From<String> for RXingResultMetadataType {
             "ERROR_CORRECTION_BLOCKS" | "ERRORCORRECTIONBLOCKS" => {
                 RXingResultMetadataType::ERROR_CORRECTION_BLOCKS
             }
+            "FORMAT_INFORMATION_ERRORS" | "FORMATINFORMATIONERRORS" => {
+                RXingResultMetadataType::FORMAT_INFORMATION_ERRORS
+            }
             "ISSUE_NUMBER" | "ISSUENUMBER" => RXingResultMetadataType::ISSUE_NUMBER,
             "SUGGESTED_PRICE" | "SUGGESTEDPRICE" => RXingResultMetadataType::SUGGESTED_PRICE,
             "POSSIBLE_COUNTRY" | "POSSIBLECOUNTRY" => RXingResultMetadataType::POSSIBLE_COUNTRY,
@@ -229,6 +238,8 @@ pub enum RXingResultMetadataValue {
     ErasuresCorrected(usize),
 
     ErrorCorrectionBlocks(Vec<ErrorCorrectionBlock>),
+
+    FormatInformationErrors(u32),
 
     /**
      * For some periodicals, indicates the issue number as an {@link Integer}.
